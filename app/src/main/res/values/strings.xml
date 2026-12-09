@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Masjid-e-Ahlebaith</string>
+    <string name="organisation_name">GAZI</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_prayer">Prayer</string>
+    <string name="nav_gallery">Gallery</string>
+    <string name="nav_donate">Donate</string>
+    <string name="nav_more">More</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="login_with_google">Login with Google</string>
+    <string name="signup_with_google">Sign Up with Google</string>
+    <string name="default_upi_id" translatable="false">ahelesunnatwal@ucobank</string>
+    <string name="default_timezone" translatable="false">Asia/Kolkata</string>
+    <string name="notification_channel_id" translatable="false">masjid_announcements</string>
+    <string name="notification_channel_name">Masjid Announcements</string>
+    <string name="notification_channel_desc">Prayer reminders, Islamic events, and community notices</string>
+</resources>

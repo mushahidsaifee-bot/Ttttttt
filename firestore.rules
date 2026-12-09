@@ -1,0 +1,361 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUsername(username) {
+      return username is string && username.size() >= 3 && username.size() <= 30 && username.matches('^[a-z0-9._]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'mushahidsaifee@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- ENTITY VALIDATION HELPERS ---
+    function isValidUser(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+             isValidUsername(data.username) &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+             data.notificationsEnabled is bool &&
+             data.accountStatus in ['active', 'suspended'] &&
+             data.favouriteImageIds is list && data.favouriteImageIds.size() <= 100 &&
+             (data.favouriteImageIds.size() == 0 || data.favouriteImageIds[0] is string) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             (!('fcmToken' in data) || (data.fcmToken is string && data.fcmToken.size() <= 500));
+    }
+
+    function isValidBanner(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 300)) &&
+             data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 600 &&
+             (!('actionTarget' in data) || (data.actionTarget is string && data.actionTarget.size() <= 80)) &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+             data.active is bool;
+    }
+
+    function isValidGalleryCategory(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+             data.active is bool;
+    }
+
+    function isValidGalleryImage(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 300)) &&
+             data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 128 &&
+             data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 60 &&
+             data.imageUrl is string && data.imageUrl.size() >= 8 && data.imageUrl.size() <= 600 &&
+             data.featured is bool &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+             data.active is bool;
+    }
+
+    function isValidPrayerTimings(data) {
+      return data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 64 &&
+             data.fajrAdhan is string && data.fajrAdhan.size() <= 20 &&
+             data.fajrJamaat is string && data.fajrJamaat.size() <= 20 &&
+             data.dhuhrAdhan is string && data.dhuhrAdhan.size() <= 20 &&
+             data.dhuhrJamaat is string && data.dhuhrJamaat.size() <= 20 &&
+             data.asrAdhan is string && data.asrAdhan.size() <= 20 &&
+             data.asrJamaat is string && data.asrJamaat.size() <= 20 &&
+             data.maghribAdhan is string && data.maghribAdhan.size() <= 20 &&
+             data.maghribJamaat is string && data.maghribJamaat.size() <= 20 &&
+             data.ishaAdhan is string && data.ishaAdhan.size() <= 20 &&
+             data.ishaJamaat is string && data.ishaJamaat.size() <= 20 &&
+             data.jummahAdhan is string && data.jummahAdhan.size() <= 20 &&
+             data.jummahJamaat is string && data.jummahJamaat.size() <= 20 &&
+             (!('specialAnnouncement' in data) || (data.specialAnnouncement is string && data.specialAnnouncement.size() <= 400));
+    }
+
+    function isValidAdhanSettings(data) {
+      return data.defaultTrackIndex is int && data.defaultTrackIndex >= 0 && data.defaultTrackIndex <= 4 &&
+             data.trackTitles is list && data.trackTitles.size() <= 10 &&
+             (data.trackTitles.size() == 0 || data.trackTitles[0] is string) &&
+             (!('guidanceNote' in data) || (data.guidanceNote is string && data.guidanceNote.size() <= 300));
+    }
+
+    function isValidDonationSettings(data) {
+      return data.upiId is string && data.upiId.size() >= 3 && data.upiId.size() <= 100 &&
+             data.payeeName is string && data.payeeName.size() >= 1 && data.payeeName.size() <= 100 &&
+             data.purposes is list && data.purposes.size() <= 20 &&
+             (data.purposes.size() == 0 || data.purposes[0] is string) &&
+             data.instructions is string && data.instructions.size() <= 800;
+    }
+
+    function isValidContactSettings(data) {
+      return data.masjidName is string && data.masjidName.size() >= 1 && data.masjidName.size() <= 120 &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 400 &&
+             data.phone is string && data.phone.size() <= 40 &&
+             data.email is string && data.email.size() <= 150 &&
+             (!('officeDetails' in data) || (data.officeDetails is string && data.officeDetails.size() <= 400)) &&
+             (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 40)) &&
+             data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+             data.longitude is number && data.longitude >= -180 && data.longitude <= 180;
+    }
+
+    function isValidAdminRecipientContact(data) {
+      return data.roleName in ['Maulana', 'Mouzene', 'Trust Member'] &&
+             data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 120 &&
+             data.phoneNumber is string && data.phoneNumber.size() >= 4 && data.phoneNumber.size() <= 40 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 150));
+    }
+
+    function isValidInquiry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+             data.mobileNumber is string && data.mobileNumber.size() >= 5 && data.mobileNumber.size() <= 30 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 150 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 2000 &&
+             data.recipientRole in ['Maulana', 'Mouzene', 'Trust Member'] &&
+             data.status in ['pending', 'in_progress', 'resolved'] &&
+             (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 1000));
+    }
+
+    function isValidNotification(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 1000 &&
+             data.category in ['general', 'prayer', 'announcement', 'event', 'emergency'] &&
+             data.targetType in ['all', 'selected'] &&
+             data.targetUserIds is list && data.targetUserIds.size() <= 100 &&
+             (data.targetUserIds.size() == 0 || data.targetUserIds[0] is string) &&
+             data.deliveryStatus in ['queued', 'sent', 'failed'] &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidCalendarEvent(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             (!('titleUrdu' in data) || (data.titleUrdu is string && data.titleUrdu.size() <= 140)) &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 600)) &&
+             data.gregorianDate is string && data.gregorianDate.size() == 10 &&
+             (!('hijriLabel' in data) || (data.hijriLabel is string && data.hijriLabel.size() <= 100)) &&
+             data.category in ['event', 'announcement', 'islamic_date'] &&
+             data.active is bool;
+    }
+
+    function isValidMosque(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 200)) &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 300 &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 600)) &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 20 &&
+             data.active is bool;
+    }
+
+    function isValidOrganisationSettings(data) {
+      return data.organisationName is string && data.organisationName.size() >= 1 && data.organisationName.size() <= 100 &&
+             (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 200)) &&
+             data.introduction is string && data.introduction.size() <= 2000 &&
+             data.aboutUs is string && data.aboutUs.size() <= 4000 &&
+             data.privacyPolicy is string && data.privacyPolicy.size() <= 6000 &&
+             data.termsConditions is string && data.termsConditions.size() <= 6000;
+    }
+
+    function isValidAppSettings(data) {
+      return data.secondarySplashEnabled is bool &&
+             data.hijriAdjustmentDays is int && data.hijriAdjustmentDays >= -3 && data.hijriAdjustmentDays <= 3 &&
+             data.welcomeTitle is string && data.welcomeTitle.size() <= 140 &&
+             (!('welcomeSubtitle' in data) || (data.welcomeSubtitle is string && data.welcomeSubtitle.size() <= 300));
+    }
+
+    // --- COLLECTION RULES ---
+
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().accountStatus == 'active' &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'username', 'email', 'notificationsEnabled', 'accountStatus', 'favouriteImageIds', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'username', 'email', 'photoUrl', 'notificationsEnabled', 'fcmToken', 'accountStatus', 'favouriteImageIds', 'createdAt', 'updatedAt']) &&
+                       isValidUser(incoming()) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+      allow update: if isValidId(userId) &&
+                       isValidUser(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         isAdmin() ||
+                         (
+                           isOwner(userId) &&
+                           incoming().accountStatus == existing().accountStatus &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'username', 'photoUrl', 'notificationsEnabled', 'fcmToken', 'favouriteImageIds', 'updatedAt'])
+                         )
+                       );
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /usernames/{username} {
+      allow get: if isSignedIn() && isValidUsername(username);
+      allow list: if false;
+      allow create: if isSignedIn() &&
+                       isValidUsername(username) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().username == username &&
+                       incoming().keys().hasAll(['userId', 'username', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'username', 'createdAt']) &&
+                       isValidTimestamp(incoming().createdAt);
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidUsername(username) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /banners/{bannerId} {
+      allow get: if isSignedIn() && isValidId(bannerId) && (existing().active == true || isAdmin());
+      allow list: if isSignedIn() && (existing().active == true || isAdmin());
+      allow create, update: if isAdmin() && isValidId(bannerId) && isValidBanner(incoming()) && isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin() && isValidId(bannerId);
+    }
+
+    match /galleryCategories/{categoryId} {
+      allow get: if isSignedIn() && isValidId(categoryId) && (existing().active == true || isAdmin());
+      allow list: if isSignedIn() && (existing().active == true || isAdmin());
+      allow create, update: if isAdmin() && isValidId(categoryId) && isValidGalleryCategory(incoming()) && isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /gallery/{imageId} {
+      allow get: if isSignedIn() && isValidId(imageId) && (existing().active == true || isAdmin());
+      allow list: if isSignedIn() && (existing().active == true || isAdmin());
+      allow create, update: if isAdmin() && isValidId(imageId) && isValidGalleryImage(incoming()) && isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin() && isValidId(imageId);
+    }
+
+    match /prayerTimings/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(docId) && isValidPrayerTimings(incoming()) && isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+
+    match /adhanSettings/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(docId) && isValidAdhanSettings(incoming()) && isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+
+    match /donationSettings/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(docId) && isValidDonationSettings(incoming()) && isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+
+    match /contactSettings/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(docId) && isValidContactSettings(incoming()) && isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+
+    match /adminRecipientContacts/{recipientId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(recipientId) && isValidAdminRecipientContact(incoming()) && isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin() && isValidId(recipientId);
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isSignedIn() && isValidId(inquiryId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+                       isValidId(inquiryId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'pending' &&
+                       !('adminNotes' in incoming()) &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'mobileNumber', 'email', 'subject', 'message', 'recipientRole', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'mobileNumber', 'email', 'subject', 'message', 'recipientRole', 'status', 'createdAt', 'updatedAt']) &&
+                       isValidInquiry(incoming()) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+      allow update: if isAdmin() &&
+                       isValidId(inquiryId) &&
+                       isValidInquiry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt);
+      allow delete: if isSignedIn() && isValidId(inquiryId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && (existing().targetType == 'all' || request.auth.uid in existing().targetUserIds || isAdmin());
+      allow list: if isSignedIn() && (existing().targetType == 'all' || request.auth.uid in existing().targetUserIds || isAdmin());
+      allow create, update: if isAdmin() && isValidId(notificationId) && isValidNotification(incoming()) && isValidTimestamp(incoming().createdAt);
+      allow delete: if isAdmin() && isValidId(notificationId);
+    }
+
+    match /notificationHistory/{historyId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(historyId);
+    }
+
+    match /calendarEvents/{eventId} {
+      allow get: if isSignedIn() && isValidId(eventId) && (existing().active == true || isAdmin());
+      allow list: if isSignedIn() && (existing().active == true || isAdmin());
+      allow create, update: if isAdmin() && isValidId(eventId) && isValidCalendarEvent(incoming()) && isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    match /mosques/{mosqueId} {
+      allow get: if isSignedIn() && isValidId(mosqueId) && (existing().active == true || isAdmin());
+      allow list: if isSignedIn() && (existing().active == true || isAdmin());
+      allow create, update: if isAdmin() && isValidId(mosqueId) && isValidMosque(incoming()) && isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin() && isValidId(mosqueId);
+    }
+
+    match /organisationSettings/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(docId) && isValidOrganisationSettings(incoming()) && isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+
+    match /appSettings/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(docId) && isValidAppSettings(incoming()) && isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "masjid-e-ahlebaith-functions",
+  "description": "Cloud Functions for targeted FCM push notifications and account deletion cleanup",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^6.0.1"
+  }
+}

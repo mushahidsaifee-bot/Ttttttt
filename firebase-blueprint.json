@@ -1,0 +1,356 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered community member profile and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "fullName": { "type": "string" },
+        "username": { "type": "string", "description": "Unique Instagram-style lowercase handle" },
+        "email": { "type": "string", "format": "email" },
+        "photoUrl": { "type": "string" },
+        "notificationsEnabled": { "type": "boolean" },
+        "fcmToken": { "type": "string" },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "favouriteImageIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "username", "email", "notificationsEnabled", "accountStatus", "favouriteImageIds", "createdAt", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Unique username mapping without exposing PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "createdAt"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Home slider banner managed by admins.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "actionTarget": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "imageUrl", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "GalleryCategory": {
+      "title": "GalleryCategory",
+      "description": "Category for Islamic wallpaper gallery.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "GalleryImage": {
+      "title": "GalleryImage",
+      "description": "External HTTPS wallpaper image metadata.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "categoryId", "categoryName", "imageUrl", "featured", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "PrayerTimings": {
+      "title": "PrayerTimings",
+      "description": "Daily and Friday prayer timings configured by admin.",
+      "type": "object",
+      "properties": {
+        "timezone": { "type": "string" },
+        "fajrAdhan": { "type": "string" },
+        "fajrJamaat": { "type": "string" },
+        "dhuhrAdhan": { "type": "string" },
+        "dhuhrJamaat": { "type": "string" },
+        "asrAdhan": { "type": "string" },
+        "asrJamaat": { "type": "string" },
+        "maghribAdhan": { "type": "string" },
+        "maghribJamaat": { "type": "string" },
+        "ishaAdhan": { "type": "string" },
+        "ishaJamaat": { "type": "string" },
+        "jummahAdhan": { "type": "string" },
+        "jummahJamaat": { "type": "string" },
+        "specialAnnouncement": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["timezone", "fajrAdhan", "fajrJamaat", "dhuhrAdhan", "dhuhrJamaat", "asrAdhan", "asrJamaat", "maghribAdhan", "maghribJamaat", "ishaAdhan", "ishaJamaat", "jummahAdhan", "jummahJamaat", "updatedAt"]
+    },
+    "AdhanSettings": {
+      "title": "AdhanSettings",
+      "description": "Default Adhan audio preferences and labels.",
+      "type": "object",
+      "properties": {
+        "defaultTrackIndex": { "type": "integer" },
+        "trackTitles": { "type": "array" },
+        "guidanceNote": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["defaultTrackIndex", "trackTitles", "updatedAt"]
+    },
+    "DonationSettings": {
+      "title": "DonationSettings",
+      "description": "Masjid UPI donation configuration.",
+      "type": "object",
+      "properties": {
+        "upiId": { "type": "string" },
+        "payeeName": { "type": "string" },
+        "purposes": { "type": "array" },
+        "instructions": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["upiId", "payeeName", "purposes", "instructions", "updatedAt"]
+    },
+    "ContactSettings": {
+      "title": "ContactSettings",
+      "description": "Public masjid contact info and coordinates.",
+      "type": "object",
+      "properties": {
+        "masjidName": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "officeDetails": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["masjidName", "address", "phone", "email", "latitude", "longitude", "updatedAt"]
+    },
+    "AdminRecipientContact": {
+      "title": "AdminRecipientContact",
+      "description": "Private recipient contact numbers visible only to admins.",
+      "type": "object",
+      "properties": {
+        "roleName": { "type": "string", "enum": ["Maulana", "Mouzene", "Trust Member"] },
+        "personName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "email": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roleName", "personName", "phoneNumber", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Community inquiry submitted from Contact Us.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "email": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "recipientRole": { "type": "string", "enum": ["Maulana", "Mouzene", "Trust Member"] },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "resolved"] },
+        "adminNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "mobileNumber", "email", "subject", "message", "recipientRole", "status", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Notification targeted to all or specific user UIDs.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string", "enum": ["general", "prayer", "announcement", "event", "emergency"] },
+        "targetType": { "type": "string", "enum": ["all", "selected"] },
+        "targetUserIds": { "type": "array" },
+        "deliveryStatus": { "type": "string", "enum": ["queued", "sent", "failed"] },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "category", "targetType", "targetUserIds", "deliveryStatus", "createdBy", "createdAt"]
+    },
+    "NotificationHistory": {
+      "title": "NotificationHistory",
+      "description": "Admin-only delivery audit log.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string" },
+        "targetType": { "type": "string" },
+        "recipientCount": { "type": "integer" },
+        "deliveryStatus": { "type": "string" },
+        "sentBy": { "type": "string" },
+        "sentAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "title", "message", "targetType", "recipientCount", "deliveryStatus", "sentBy", "sentAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "English & Urdu calendar event or announcement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "titleUrdu": { "type": "string" },
+        "description": { "type": "string" },
+        "gregorianDate": { "type": "string" },
+        "hijriLabel": { "type": "string" },
+        "category": { "type": "string", "enum": ["event", "announcement", "islamic_date"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "gregorianDate", "category", "active", "createdAt", "updatedAt"]
+    },
+    "MosqueInfo": {
+      "title": "MosqueInfo",
+      "description": "One of the three main masjids for splash and home.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "address": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "address", "sortOrder", "active", "updatedAt"]
+    },
+    "OrganisationSettings": {
+      "title": "OrganisationSettings",
+      "description": "Organisation GAZI branding and legal text.",
+      "type": "object",
+      "properties": {
+        "organisationName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "introduction": { "type": "string" },
+        "aboutUs": { "type": "string" },
+        "privacyPolicy": { "type": "string" },
+        "termsConditions": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organisationName", "introduction", "aboutUs", "privacyPolicy", "termsConditions", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "App-wide runtime toggles.",
+      "type": "object",
+      "properties": {
+        "secondarySplashEnabled": { "type": "boolean" },
+        "hijriAdjustmentDays": { "type": "integer" },
+        "welcomeTitle": { "type": "string" },
+        "welcomeSubtitle": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["secondarySplashEnabled", "hijriAdjustmentDays", "welcomeTitle", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator UID allowlist.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role allowlist managed by admins only."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Authenticated user profile and preferences."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique Instagram-style username reservations."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Home slider banners."
+    },
+    "/galleryCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/GalleryCategory" },
+      "description": "Gallery category filters."
+    },
+    "/gallery/{imageId}": {
+      "schema": { "$ref": "#/entities/GalleryImage" },
+      "description": "Gallery wallpaper items with external HTTPS URLs."
+    },
+    "/prayerTimings/{docId}": {
+      "schema": { "$ref": "#/entities/PrayerTimings" },
+      "description": "Daily and Friday prayer timings document ('current')."
+    },
+    "/adhanSettings/{docId}": {
+      "schema": { "$ref": "#/entities/AdhanSettings" },
+      "description": "Adhan audio configuration document ('current')."
+    },
+    "/donationSettings/{docId}": {
+      "schema": { "$ref": "#/entities/DonationSettings" },
+      "description": "UPI donation settings document ('current')."
+    },
+    "/contactSettings/{docId}": {
+      "schema": { "$ref": "#/entities/ContactSettings" },
+      "description": "Public masjid address and map coordinates ('current')."
+    },
+    "/adminRecipientContacts/{recipientId}": {
+      "schema": { "$ref": "#/entities/AdminRecipientContact" },
+      "description": "Private recipient contact numbers for Maulana, Mouzene, and Trust Member."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "User inquiries submitted to masjid leadership."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Announcements and targeted notifications."
+    },
+    "/notificationHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/NotificationHistory" },
+      "description": "Admin-only push notification delivery log."
+    },
+    "/calendarEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "English & Hijri calendar events and announcements."
+    },
+    "/mosques/{mosqueId}": {
+      "schema": { "$ref": "#/entities/MosqueInfo" },
+      "description": "Three main mosques displayed in splash and home."
+    },
+    "/organisationSettings/{docId}": {
+      "schema": { "$ref": "#/entities/OrganisationSettings" },
+      "description": "Organisation GAZI branding and policies ('current')."
+    },
+    "/appSettings/{docId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Splash toggle and Hijri offset settings ('current')."
+    }
+  }
+}

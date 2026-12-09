@@ -1,0 +1,6 @@
+{
+  "name": "Masjid-e-Ahlebaith",
+  "description": "Official Islamic community app for Masjid-e-Ahlebaith (GAZI) featuring prayer timings, Adhan audio, gallery, donations, Islamic & English calendars, and inquiries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

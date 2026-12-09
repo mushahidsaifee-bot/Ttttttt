@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masjid-e-Ahlebaith • GAZI Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #126B50;
+      --secondary: #1D8A68;
+      --deep: #073F32;
+      --gold: #C6A15B;
+      --gold-soft: #E5C787;
+      --bg: #F8F7F2;
+      --surface: #FFFFFF;
+      --surface-alt: #F1EFE7;
+      --text: #18231F;
+      --muted: #6C7770;
+      --danger: #B3261E;
+      --border: rgba(198, 161, 91, 0.35);
+      --radius: 16px;
+      --shadow: 0 6px 24px rgba(7, 63, 50, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Geometric accent bar */
+    .top-banner {
+      background: linear-gradient(135deg, var(--deep), var(--primary), var(--secondary));
+      color: #fff;
+      padding: 16px 24px;
+      border-bottom: 2px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid var(--gold);
+      display: grid; place-items: center;
+      font-weight: 700; color: var(--gold-soft); font-size: 16px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--gold-soft); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(229,199,135,0.45);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 10px 16px;
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: transform .12s ease, opacity .15s ease, background .15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--deep); }
+    .btn-gold { background: var(--gold); color: #18231F; }
+    .btn-outline { background: var(--surface); color: var(--deep); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: calc(100vh - 76px);
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      text-align: left; background: transparent; border: none; border-radius: 10px;
+      padding: 10px 12px; font-family: inherit; font-size: 13px; font-weight: 500;
+      color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-btn:hover { background: var(--surface-alt); }
+    .nav-btn.active {
+      background: #E2F1EB; color: var(--deep); font-weight: 700;
+      border-left: 3px solid var(--primary);
+    }
+
+    .main { padding: 24px; max-width: 1280px; width: 100%; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card h2 { font-size: 18px; color: var(--deep); margin-bottom: 6px; }
+    .card h3 { font-size: 15px; color: var(--deep); margin-bottom: 10px; }
+    .subtext { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; box-shadow: var(--shadow);
+    }
+    .stat-box .label { font-size: 12px; color: var(--muted); }
+    .stat-box .value { font-size: 26px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--deep); }
+    .field input, .field textarea, .field select {
+      border: 1px solid #D3D7CE; border-radius: 10px; padding: 10px 12px;
+      font-family: inherit; font-size: 13px; background: #fff; color: var(--text);
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: 2px solid rgba(18, 107, 80, 0.25); border-color: var(--primary);
+    }
+    .field textarea { min-height: 92px; resize: vertical; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left; padding: 11px 10px;
+      border-bottom: 1px solid #ECEAE0; vertical-align: top;
+    }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--surface-alt); }
+    .table-wrap { overflow-x: auto; }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge-green { background: #E2F1EB; color: #0E5A43; }
+    .badge-gold { background: #FBF3DF; color: #8A6520; }
+    .badge-red { background: #FCE8E6; color: #B3261E; }
+
+    .auth-shell {
+      max-width: 560px; margin: 44px auto; padding: 0 16px;
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 90;
+      background: var(--deep); color: #fff; padding: 12px 18px;
+      border-radius: 12px; border: 1px solid var(--gold);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.2); font-size: 13px;
+      display: none; max-width: 380px;
+    }
+    .hidden { display: none !important; }
+    .thumb { width: 64px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .checkbox-list {
+      max-height: 210px; overflow-y: auto; border: 1px solid #D3D7CE;
+      border-radius: 10px; padding: 10px; background: #fff;
+    }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 8px; padding: 5px 4px; font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        flex-direction: row; overflow-x: auto; border-right: none;
+        border-bottom: 1px solid var(--border); padding: 10px;
+      }
+      .nav-btn { white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="top-banner">
+  <div class="brand">
+    <div class="brand-badge">غ</div>
+    <div>
+      <h1>Masjid-e-Ahlebaith Admin Console</h1>
+      <p>GAZI Organisation • Firebase Firestore Management</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="adminUserBadge" class="pill hidden">Signed out</span>
+    <button id="signOutBtn" class="btn btn-gold btn-sm hidden" type="button">Sign Out</button>
+  </div>
+</header>
+
+<!-- SETUP & AUTH GATE -->
+<section id="authGate" class="auth-shell">
+  <div class="card">
+    <h2>1. Firebase Web Configuration</h2>
+    <p class="subtext">
+      Pre-targeted to project <strong>gen-lang-client-0844148334</strong> and Firestore database
+      <strong>ai-studio-android-3eec967e-4975-4e51-9d46-ed5e2311967f</strong>.
+      Paste your Web App config from Firebase Console → Project Settings → Your Apps (Web) once; it is saved locally in your browser.
+    </p>
+    <div class="form-grid">
+      <div class="field">
+        <label for="cfgApiKey">Firebase Web API Key</label>
+        <input id="cfgApiKey" type="text" placeholder="AIza..." />
+      </div>
+      <div class="field">
+        <label for="cfgAppId">Firebase Web App ID</label>
+        <input id="cfgAppId" type="text" placeholder="1:430800934204:web:..." />
+      </div>
+      <div class="field">
+        <label for="cfgProjectId">Project ID</label>
+        <input id="cfgProjectId" type="text" value="gen-lang-client-0844148334" />
+      </div>
+      <div class="field">
+        <label for="cfgDbId">Firestore Database ID</label>
+        <input id="cfgDbId" type="text" value="ai-studio-android-3eec967e-4975-4e51-9d46-ed5e2311967f" />
+      </div>
+    </div>
+    <button id="saveConfigBtn" class="btn btn-outline" type="button">Save &amp; Connect Firebase</button>
+  </div>
+
+  <div class="card">
+    <h2>2. Admin Sign-In</h2>
+    <p class="subtext">
+      Sign in with an authorized GAZI administrator Google account (or Firebase Auth admin account). Access is enforced server-side by Cloud Firestore Security Rules.
+    </p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+      <button id="googleLoginBtn" class="btn btn-primary" type="button">Sign in with Google</button>
+    </div>
+    <details>
+      <summary style="cursor:pointer; font-size:13px; color:var(--primary); font-weight:600;">Alternative: Firebase Auth Email &amp; Password</summary>
+      <div style="margin-top:12px;">
+        <div class="field">
+          <label for="loginEmail">Admin Email</label>
+          <input id="loginEmail" type="email" placeholder="admin@example.com" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="Enter your Firebase Auth password" />
+        </div>
+        <button id="emailLoginBtn" class="btn btn-gold" type="button">Sign in with Email</button>
+      </div>
+    </details>
+    <p id="authStatusMsg" style="margin-top:12px; font-size:13px; color:var(--danger);"></p>
+  </div>
+</section>
+
+<!-- DASHBOARD SHELL -->
+<div id="dashboardShell" class="layout hidden">
+  <aside class="sidebar" id="sidebarNav">
+    <button class="nav-btn active" data-tab="overview">1. Dashboard Overview</button>
+    <button class="nav-btn" data-tab="users">2. User Management</button>
+    <button class="nav-btn" data-tab="banners">3. Home Banners</button>
+    <button class="nav-btn" data-tab="gallery">4. Gallery &amp; Categories</button>
+    <button class="nav-btn" data-tab="prayers">5. Prayer Timings</button>
+    <button class="nav-btn" data-tab="adhan">6. Adhan Settings</button>
+    <button class="nav-btn" data-tab="donations">7. Donation Information</button>
+    <button class="nav-btn" data-tab="contact">8. Contact &amp; Recipients</button>
+    <button class="nav-btn" data-tab="inquiries">9. Inquiry Management</button>
+    <button class="nav-btn" data-tab="notifications">10. Notifications &amp; Log</button>
+    <button class="nav-btn" data-tab="calendar">11. Calendar Events</button>
+    <button class="nav-btn" data-tab="organisation">12. Organisation (GAZI)</button>
+    <button class="nav-btn" data-tab="mosques">13. Three Main Mosques</button>
+    <button class="nav-btn" data-tab="appsettings">14. App Settings</button>
+  </aside>
+
+  <main class="main">
+    <!-- 1. OVERVIEW -->
+    <section id="tab-overview" class="tab-panel">
+      <div class="stats-grid">
+        <div class="stat-box"><div class="label">Registered Users</div><div class="value" id="statUsers">0</div></div>
+        <div class="stat-box"><div class="label">Active Banners</div><div class="value" id="statBanners">0</div></div>
+        <div class="stat-box"><div class="label">Gallery Wallpapers</div><div class="value" id="statGallery">0</div></div>
+        <div class="stat-box"><div class="label">Pending Inquiries</div><div class="value" id="statInquiries">0</div></div>
+        <div class="stat-box"><div class="label">Calendar Events</div><div class="value" id="statEvents">0</div></div>
+        <div class="stat-box"><div class="label">Notifications Sent</div><div class="value" id="statNotifications">0</div></div>
+      </div>
+      <div class="card">
+        <h2>Welcome to Masjid-e-Ahlebaith Admin Dashboard</h2>
+        <p class="subtext">Manage prayer schedules, banners, HTTPS Islamic gallery assets, targeted push notifications, UPI donation details, and user inquiries in real time.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="seedSampleBtn" class="btn btn-primary" type="button">Seed Initial Sample Mosque Data</button>
+          <button id="refreshAllBtn" class="btn btn-outline" type="button">Refresh Live Data</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. USERS & ADMINS -->
+    <section id="tab-users" class="tab-panel hidden">
+      <div class="card">
+        <h2>Community Users</h2>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field"><label>Search (Name / @username / Email)</label><input id="userSearchInput" type="text" placeholder="Filter users..." /></div>
+          <div class="field"><label>Filter Status</label>
+            <select id="userStatusFilter">
+              <option value="all">All Users</option>
+              <option value="active">Active Only</option>
+              <option value="suspended">Suspended Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>@Username</th><th>Email</th><th>Notifications</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Admin Allowlist (/admins/{uid})</h3>
+        <p class="subtext">Grant or revoke Admin Console access by Firebase Auth UID.</p>
+        <div class="form-grid">
+          <div class="field"><label>Firebase UID</label><input id="newAdminUid" type="text" /></div>
+          <div class="field"><label>Email</label><input id="newAdminEmail" type="email" /></div>
+          <div class="field"><label>Role Label</label><input id="newAdminRole" type="text" value="trust_admin" /></div>
+        </div>
+        <button id="addAdminBtn" class="btn btn-primary btn-sm" type="button">Add / Update Admin</button>
+        <div class="table-wrap" style="margin-top:14px;">
+          <table><thead><tr><th>UID</th><th>Email</th><th>Role</th><th>Action</th></tr></thead><tbody id="adminsTableBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BANNERS -->
+    <section id="tab-banners" class="tab-panel hidden">
+      <div class="card">
+        <h2>Home Slider Banners</h2>
+        <input type="hidden" id="bannerDocId" />
+        <div class="form-grid">
+          <div class="field"><label>Banner Title</label><input id="bannerTitle" type="text" placeholder="Jummah Mubarak Gathering" /></div>
+          <div class="field"><label>Action Target (prayer, gallery, donate, contact, calendar)</label><input id="bannerTarget" type="text" value="prayer" /></div>
+          <div class="field"><label>HTTPS Image URL</label><input id="bannerImageUrl" type="url" placeholder="https://..." /></div>
+          <div class="field"><label>Sort Order</label><input id="bannerOrder" type="number" value="0" /></div>
+        </div>
+        <div class="field"><label>Description</label><textarea id="bannerDesc"></textarea></div>
+        <label class="checkbox-row"><input id="bannerActive" type="checkbox" checked /> Active Banner</label>
+        <div style="margin-top:10px; display:flex; gap:10px;">
+          <button id="saveBannerBtn" class="btn btn-primary" type="button">Save Banner</button>
+          <button id="resetBannerBtn" class="btn btn-outline" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Preview</th><th>Title</th><th>Target</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bannersTableBody"></tbody></table></div></div>
+    </section>
+
+    <!-- 4. GALLERY -->
+    <section id="tab-gallery" class="tab-panel hidden">
+      <div class="card">
+        <h2>Gallery Categories</h2>
+        <div class="form-grid">
+          <div class="field"><label>Category Name</label><input id="catName" type="text" placeholder="Mosque Architecture" /></div>
+          <div class="field"><label>Sort Order</label><input id="catOrder" type="number" value="0" /></div>
+        </div>
+        <button id="saveCatBtn" class="btn btn-primary btn-sm" type="button">Add Category</button>
+        <div class="table-wrap" style="margin-top:12px;"><table><thead><tr><th>Category</th><th>Order</th><th>Action</th></tr></thead><tbody id="categoriesTableBody"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>Gallery Wallpapers (External HTTPS URLs)</h2>
+        <input type="hidden" id="galDocId" />
+        <div class="form-grid">
+          <div class="field"><label>Title</label><input id="galTitle" type="text" /></div>
+          <div class="field"><label>Category</label><select id="galCategorySelect"></select></div>
+          <div class="field"><label>HTTPS Image URL</label><input id="galImageUrl" type="url" placeholder="https://..." /></div>
+          <div class="field"><label>Sort Order</label><input id="galOrder" type="number" value="0" /></div>
+        </div>
+        <div class="field"><label>Description</label><textarea id="galDesc"></textarea></div>
+        <div style="display:flex; gap:18px; margin-bottom:10px;">
+          <label class="checkbox-row"><input id="galFeatured" type="checkbox" /> Featured</label>
+          <label class="checkbox-row"><input id="galActive" type="checkbox" checked /> Active</label>
+        </div>
+        <button id="saveGalleryBtn" class="btn btn-primary" type="button">Save Wallpaper</button>
+        <button id="resetGalleryBtn" class="btn btn-outline" type="button">Clear</button>
+        <div class="table-wrap" style="margin-top:16px;"><table><thead><tr><th>Preview</th><th>Title</th><th>Category</th><th>Featured</th><th>Actions</th></tr></thead><tbody id="galleryTableBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- 5. PRAYER TIMINGS -->
+    <section id="tab-prayers" class="tab-panel hidden">
+      <div class="card">
+        <h2>Daily &amp; Friday Prayer Timings</h2>
+        <p class="subtext">These timings directly drive the mobile prayer schedule and live next-prayer countdown.</p>
+        <div class="form-grid">
+          <div class="field"><label>Timezone ID</label><input id="ptTimezone" type="text" value="Asia/Kolkata" /></div>
+          <div class="field"><label>Fajr Adhan</label><input id="ptFajrA" type="text" placeholder="5:15 AM" /></div>
+          <div class="field"><label>Fajr Jamaat</label><input id="ptFajrJ" type="text" placeholder="5:35 AM" /></div>
+          <div class="field"><label>Dhuhr Adhan</label><input id="ptDhuhrA" type="text" placeholder="12:35 PM" /></div>
+          <div class="field"><label>Dhuhr Jamaat</label><input id="ptDhuhrJ" type="text" placeholder="1:15 PM" /></div>
+          <div class="field"><label>Asr Adhan</label><input id="ptAsrA" type="text" placeholder="4:45 PM" /></div>
+          <div class="field"><label>Asr Jamaat</label><input id="ptAsrJ" type="text" placeholder="5:10 PM" /></div>
+          <div class="field"><label>Maghrib Adhan</label><input id="ptMaghribA" type="text" placeholder="6:32 PM" /></div>
+          <div class="field"><label>Maghrib Jamaat</label><input id="ptMaghribJ" type="text" placeholder="6:37 PM" /></div>
+          <div class="field"><label>Isha Adhan</label><input id="ptIshaA" type="text" placeholder="8:00 PM" /></div>
+          <div class="field"><label>Isha Jamaat</label><input id="ptIshaJ" type="text" placeholder="8:30 PM" /></div>
+          <div class="field"><label>Jummah Adhan</label><input id="ptJummahA" type="text" placeholder="12:45 PM" /></div>
+          <div class="field"><label>Jummah Jamaat</label><input id="ptJummahJ" type="text" placeholder="1:30 PM" /></div>
+        </div>
+        <div class="field"><label>Special Prayer Announcement</label><textarea id="ptAnnouncement" placeholder="Optional announcement..."></textarea></div>
+        <button id="savePrayersBtn" class="btn btn-primary" type="button">Save Prayer Timings</button>
+      </div>
+    </section>
+
+    <!-- 6. ADHAN SETTINGS -->
+    <section id="tab-adhan" class="tab-panel hidden">
+      <div class="card">
+        <h2>Offline Adhan Audio Settings</h2>
+        <div class="field"><label>Default Selected Track (0–4)</label>
+          <select id="adhanDefaultIndex">
+            <option value="0">Track 1 (Index 0)</option>
+            <option value="1">Track 2 (Index 1)</option>
+            <option value="2">Track 3 (Index 2)</option>
+            <option value="3">Track 4 (Index 3)</option>
+            <option value="4">Track 5 (Index 4)</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Track 1 Title</label><input id="adhanT1" type="text" /></div>
+          <div class="field"><label>Track 2 Title</label><input id="adhanT2" type="text" /></div>
+          <div class="field"><label>Track 3 Title</label><input id="adhanT3" type="text" /></div>
+          <div class="field"><label>Track 4 Title</label><input id="adhanT4" type="text" /></div>
+          <div class="field"><label>Track 5 Title</label><input id="adhanT5" type="text" /></div>
+        </div>
+        <div class="field"><label>Guidance Note</label><textarea id="adhanNote"></textarea></div>
+        <button id="saveAdhanBtn" class="btn btn-primary" type="button">Save Adhan Settings</button>
+      </div>
+    </section>
+
+    <!-- 7. DONATIONS -->
+    <section id="tab-donations" class="tab-panel hidden">
+      <div class="card">
+        <h2>Donation &amp; UPI Information</h2>
+        <div class="form-grid">
+          <div class="field"><label>UPI ID</label><input id="donUpiId" type="text" value="ahelesunnatwal@ucobank" /></div>
+          <div class="field"><label>Payee Name</label><input id="donPayeeName" type="text" value="Masjid-e-Ahlebaith" /></div>
+        </div>
+        <div class="field"><label>Donation Purposes (comma-separated)</label><input id="donPurposes" type="text" value="Masjid maintenance, Electricity and water expenses, Religious activities, Charity, General donations" /></div>
+        <div class="field"><label>Donation Instructions</label><textarea id="donInstructions"></textarea></div>
+        <button id="saveDonationBtn" class="btn btn-primary" type="button">Save Donation Settings</button>
+      </div>
+    </section>
+
+    <!-- 8. CONTACT & RECIPIENTS -->
+    <section id="tab-contact" class="tab-panel hidden">
+      <div class="card">
+        <h2>Public Masjid Contact &amp; Location</h2>
+        <div class="form-grid">
+          <div class="field"><label>Masjid Name</label><input id="cntName" type="text" /></div>
+          <div class="field"><label>Public Phone</label><input id="cntPhone" type="text" /></div>
+          <div class="field"><label>Public Email</label><input id="cntEmail" type="email" /></div>
+          <div class="field"><label>WhatsApp Support Number</label><input id="cntWhatsapp" type="text" /></div>
+          <div class="field"><label>Latitude</label><input id="cntLat" type="number" step="any" /></div>
+          <div class="field"><label>Longitude</label><input id="cntLng" type="number" step="any" /></div>
+        </div>
+        <div class="field"><label>Full Address</label><textarea id="cntAddress"></textarea></div>
+        <div class="field"><label>Office Hours &amp; Details</label><textarea id="cntOffice"></textarea></div>
+        <button id="saveContactBtn" class="btn btn-primary" type="button">Save Public Contact</button>
+      </div>
+
+      <div class="card">
+        <h2>Private Leadership Recipient Contacts (Admin-Only)</h2>
+        <p class="subtext">Stored in /adminRecipientContacts and never exposed to regular app users.</p>
+        <div class="form-grid">
+          <div class="field"><label>Maulana Name</label><input id="recMaulanaName" type="text" /></div>
+          <div class="field"><label>Maulana Phone</label><input id="recMaulanaPhone" type="text" /></div>
+          <div class="field"><label>Maulana Email</label><input id="recMaulanaEmail" type="email" /></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Mouzene Name</label><input id="recMouzeneName" type="text" /></div>
+          <div class="field"><label>Mouzene Phone</label><input id="recMouzenePhone" type="text" /></div>
+          <div class="field"><label>Mouzene Email</label><input id="recMouzeneEmail" type="email" /></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Trust Member Name</label><input id="recTrustName" type="text" /></div>
+          <div class="field"><label>Trust Member Phone</label><input id="recTrustPhone" type="text" /></div>
+          <div class="field"><label>Trust Member Email</label><input id="recTrustEmail" type="email" /></div>
+        </div>
+        <button id="saveRecipientsBtn" class="btn btn-primary" type="button">Save Private Recipients</button>
+      </div>
+    </section>
+
+    <!-- 9. INQUIRIES -->
+    <section id="tab-inquiries" class="tab-panel hidden">
+      <div class="card">
+        <h2>Community Inquiries</h2>
+        <div class="form-grid">
+          <div class="field"><label>Recipient Filter</label>
+            <select id="inqRecipientFilter">
+              <option value="all">All Recipients</option>
+              <option value="Maulana">Maulana</option>
+              <option value="Mouzene">Mouzene</option>
+              <option value="Trust Member">Trust Member</option>
+            </select>
+          </div>
+          <div class="field"><label>Status Filter</label>
+            <select id="inqStatusFilter">
+              <option value="all">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Sender</th><th>Recipient</th><th>Subject &amp; Message</th><th>Status &amp; Notes</th><th>Save</th></tr></thead><tbody id="inquiriesTableBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- 10. NOTIFICATIONS -->
+    <section id="tab-notifications" class="tab-panel hidden">
+      <div class="card">
+        <h2>Send Push Notification &amp; In-App Notice</h2>
+        <div class="form-grid">
+          <div class="field"><label>Title</label><input id="notifTitle" type="text" placeholder="Ramadan Moon Sighting Announcement" /></div>
+          <div class="field"><label>Category</label>
+            <select id="notifCategory">
+              <option value="general">General</option>
+              <option value="prayer">Prayer</option>
+              <option value="announcement">Announcement</option>
+              <option value="event">Event</option>
+              <option value="emergency">Emergency</option>
+            </select>
+          </div>
+          <div class="field"><label>Target Audience</label>
+            <select id="notifTargetType">
+              <option value="all">All Users</option>
+              <option value="selected">Selected Users</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>Message</label><textarea id="notifMessage"></textarea></div>
+        <div id="notifUserPickerWrap" class="hidden" style="margin-bottom:12px;">
+          <div class="field"><label>Search Recipients</label><input id="notifUserSearch" type="text" placeholder="Filter by name, @username, email..." /></div>
+          <div id="notifUserList" class="checkbox-list"></div>
+        </div>
+        <button id="sendNotifBtn" class="btn btn-primary" type="button">Send Notification</button>
+      </div>
+      <div class="card">
+        <h3>Notification Delivery History</h3>
+        <div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Target</th><th>Recipients</th><th>Status</th></tr></thead><tbody id="notifHistoryBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- 11. CALENDAR EVENTS -->
+    <section id="tab-calendar" class="tab-panel hidden">
+      <div class="card">
+        <h2>English &amp; Urdu Calendar Events</h2>
+        <input type="hidden" id="evDocId" />
+        <div class="form-grid">
+          <div class="field"><label>Event Title (English)</label><input id="evTitle" type="text" /></div>
+          <div class="field"><label>Urdu Title</label><input id="evTitleUrdu" type="text" dir="rtl" /></div>
+          <div class="field"><label>Gregorian Date (YYYY-MM-DD)</label><input id="evDate" type="date" /></div>
+          <div class="field"><label>Hijri Date Label</label><input id="evHijri" type="text" placeholder="e.g. 15 Shaban 1447 AH" /></div>
+          <div class="field"><label>Category</label>
+            <select id="evCategory">
+              <option value="event">Event</option>
+              <option value="announcement">Announcement</option>
+              <option value="islamic_date">Islamic Date</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>Description</label><textarea id="evDesc"></textarea></div>
+        <label class="checkbox-row"><input id="evActive" type="checkbox" checked /> Active Event</label>
+        <div style="margin-top:10px; display:flex; gap:10px;">
+          <button id="saveEventBtn" class="btn btn-primary" type="button">Save Event</button>
+          <button id="resetEventBtn" class="btn btn-outline" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Title</th><th>Urdu / Hijri</th><th>Category</th><th>Actions</th></tr></thead><tbody id="eventsTableBody"></tbody></table></div></div>
+    </section>
+
+    <!-- 12. ORGANISATION -->
+    <section id="tab-organisation" class="tab-panel hidden">
+      <div class="card">
+        <h2>Organisation GAZI &amp; Legal Information</h2>
+        <div class="form-grid">
+          <div class="field"><label>Organisation Name</label><input id="orgName" type="text" value="GAZI" /></div>
+          <div class="field"><label>Tagline</label><input id="orgTagline" type="text" /></div>
+        </div>
+        <div class="field"><label>Home Introduction</label><textarea id="orgIntro"></textarea></div>
+        <div class="field"><label>About Us</label><textarea id="orgAbout"></textarea></div>
+        <div class="field"><label>Privacy Policy</label><textarea id="orgPrivacy"></textarea></div>
+        <div class="field"><label>Terms &amp; Conditions</label><textarea id="orgTerms"></textarea></div>
+        <button id="saveOrgBtn" class="btn btn-primary" type="button">Save Organisation Info</button>
+      </div>
+    </section>
+
+    <!-- 13. MOSQUES -->
+    <section id="tab-mosques" class="tab-panel hidden">
+      <div class="card">
+        <h2>Three Main Mosques (Splash 3 &amp; Home)</h2>
+        <input type="hidden" id="mosqueDocId" />
+        <div class="form-grid">
+          <div class="field"><label>Mosque Name</label><input id="mosqName" type="text" /></div>
+          <div class="field"><label>Subtitle</label><input id="mosqSub" type="text" /></div>
+          <div class="field"><label>Address</label><input id="mosqAddr" type="text" /></div>
+          <div class="field"><label>HTTPS Image URL (optional)</label><input id="mosqImg" type="url" /></div>
+          <div class="field"><label>Display Order (0–20)</label><input id="mosqOrder" type="number" value="0" /></div>
+        </div>
+        <label class="checkbox-row"><input id="mosqActive" type="checkbox" checked /> Active</label>
+        <div style="margin-top:10px; display:flex; gap:10px;">
+          <button id="saveMosqueBtn" class="btn btn-primary" type="button">Save Mosque</button>
+          <button id="resetMosqueBtn" class="btn btn-outline" type="button">Clear</button>
+        </div>
+        <div class="table-wrap" style="margin-top:16px;"><table><thead><tr><th>Name</th><th>Subtitle</th><th>Address</th><th>Order</th><th>Actions</th></tr></thead><tbody id="mosquesTableBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- 14. APP SETTINGS -->
+    <section id="tab-appsettings" class="tab-panel hidden">
+      <div class="card">
+        <h2>Application Settings</h2>
+        <div class="form-grid">
+          <div class="field"><label>Welcome Title</label><input id="appWelcomeTitle" type="text" /></div>
+          <div class="field"><label>Welcome Subtitle</label><input id="appWelcomeSub" type="text" /></div>
+          <div class="field"><label>Hijri Date Adjustment (-3 to +3 days)</label><input id="appHijriAdj" type="number" min="-3" max="3" value="0" /></div>
+        </div>
+        <label class="checkbox-row"><input id="appSplashEnabled" type="checkbox" checked /> Enable Secondary Splash Screens (GAZI &amp; 3 Mosques)</label>
+        <div style="margin-top:14px;">
+          <button id="saveAppSettingsBtn" class="btn btn-primary" type="button">Save App Settings</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+  import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+  import {
+    getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged
+  } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+  import {
+    initializeFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+    serverTimestamp, query, orderBy
+  } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+  const LS_KEY = 'masjid_ahlebaith_firebase_web_cfg';
+  const $ = (id) => document.getElementById(id);
+
+  let app = null, auth = null, db = null, currentUser = null;
+  let cachedUsers = [], cachedInquiries = [], cachedCategories = [], cachedGallery = [], cachedBanners = [], cachedEvents = [], cachedMosques = [];
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3600);
+  }
+
+  function loadStoredConfig() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch { return null; }
+  }
+
+  function initFirebaseFromInputs() {
+    const apiKey = $('cfgApiKey').value.trim();
+    const appId = $('cfgAppId').value.trim();
+    const projectId = $('cfgProjectId').value.trim() || 'gen-lang-client-0844148334';
+    const databaseId = $('cfgDbId').value.trim() || 'ai-studio-android-3eec967e-4975-4e51-9d46-ed5e2311967f';
+
+    if (!apiKey || !appId) {
+      $('authStatusMsg').textContent = 'Enter your Firebase Web API Key and Web App ID first.';
+      return false;
+    }
+
+    localStorage.setItem(LS_KEY, JSON.stringify({ apiKey, appId, projectId, databaseId }));
+
+    if (!getApps().length) {
+      app = initializeApp({
+        apiKey,
+        authDomain: `${projectId}.firebaseapp.com`,
+        projectId,
+        appId
+      });
+      auth = getAuth(app);
+      db = initializeFirestore(app, {}, databaseId);
+      bindAuthListener();
+    }
+    $('authStatusMsg').textContent = '';
+    showToast('Firebase Web SDK connected.');
+    return true;
+  }
+
+  const savedCfg = loadStoredConfig();
+  if (savedCfg) {
+    $('cfgApiKey').value = savedCfg.apiKey || '';
+    $('cfgAppId').value = savedCfg.appId || '';
+    $('cfgProjectId').value = savedCfg.projectId || 'gen-lang-client-0844148334';
+    $('cfgDbId').value = savedCfg.databaseId || 'ai-studio-android-3eec967e-4975-4e51-9d46-ed5e2311967f';
+    if (savedCfg.apiKey && savedCfg.appId) {
+      initFirebaseFromInputs();
+    }
+  }
+
+  $('saveConfigBtn').addEventListener('click', initFirebaseFromInputs);
+
+  $('googleLoginBtn').addEventListener('click', async () => {
+    if (!auth && !initFirebaseFromInputs()) return;
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (e) {
+      $('authStatusMsg').textContent = e.message || 'Google sign-in failed.';
+    }
+  });
+
+  $('emailLoginBtn').addEventListener('click', async () => {
+    if (!auth && !initFirebaseFromInputs()) return;
+    const email = $('loginEmail').value.trim();
+    const password = $('loginPassword').value;
+    if (!email || !password) {
+      $('authStatusMsg').textContent = 'Provide both email and password.';
+      return;
+    }
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (e) {
+      $('authStatusMsg').textContent = e.message || 'Email sign-in failed.';
+    }
+  });
+
+  $('signOutBtn').addEventListener('click', async () => {
+    if (auth) await signOut(auth);
+  });
+
+  function bindAuthListener() {
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (!user) {
+        $('authGate').classList.remove('hidden');
+        $('dashboardShell').classList.add('hidden');
+        $('adminUserBadge').classList.add('hidden');
+        $('signOutBtn').classList.add('hidden');
+        return;
+      }
+      // Verify admin permissions server-side by reading admins/{uid} or checking bootstrapped admin read
+      try {
+        await getDocs(collection(db, 'inquiries'));
+        $('authGate').classList.add('hidden');
+        $('dashboardShell').classList.remove('hidden');
+        $('adminUserBadge').textContent = user.email || user.uid;
+        $('adminUserBadge').classList.remove('hidden');
+        $('signOutBtn').classList.remove('hidden');
+        $('authStatusMsg').textContent = '';
+        await loadAllDashboardData();
+      } catch (err) {
+        $('authStatusMsg').textContent = 'Signed in as ' + (user.email || user.uid) + ', but this account does not have admin privileges in Firestore.';
+        await signOut(auth);
+      }
+    });
+  }
+
+  // Sidebar Navigation
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      $(`tab-${target}`).classList.remove('hidden');
+    });
+  });
+
+  async function loadAllDashboardData() {
+    if (!db || !currentUser) return;
+    await Promise.all([
+      loadUsers(),
+      loadAdmins(),
+      loadBanners(),
+      loadGalleryCategories(),
+      loadGallery(),
+      loadPrayerTimings(),
+      loadAdhanSettings(),
+      loadDonationSettings(),
+      loadContactAndRecipients(),
+      loadInquiries(),
+      loadNotificationHistory(),
+      loadCalendarEvents(),
+      loadOrganisationSettings(),
+      loadMosques(),
+      loadAppSettings()
+    ]);
+    updateStats();
+  }
+
+  function updateStats() {
+    $('statUsers').textContent = cachedUsers.length;
+    $('statBanners').textContent = cachedBanners.filter(b => b.active).length;
+    $('statGallery').textContent = cachedGallery.filter(g => g.active).length;
+    $('statInquiries').textContent = cachedInquiries.filter(i => i.status === 'pending').length;
+    $('statEvents').textContent = cachedEvents.length;
+  }
+
+  $('refreshAllBtn').addEventListener('click', async () => {
+    await loadAllDashboardData();
+    showToast('Dashboard refreshed.');
+  });
+
+  // 2. USERS
+  async function loadUsers() {
+    const snap = await getDocs(collection(db, 'users'));
+    cachedUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderUsers();
+    renderNotifUserPicker();
+  }
+
+  function renderUsers() {
+    const q = $('userSearchInput').value.trim().toLowerCase();
+    const statusF = $('userStatusFilter').value;
+    const filtered = cachedUsers.filter(u => {
+      const matchQ = !q || (u.fullName || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q);
+      const matchS = statusF === 'all' || u.accountStatus === statusF;
+      return matchQ && matchS;
+    });
+    const tbody = $('usersTableBody');
+    tbody.innerHTML = '';
+    filtered.forEach(u => {
+      const tr = document.createElement('tr');
+      const isSuspended = u.accountStatus === 'suspended';
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(u.fullName || '-')}</strong></td>
+        <td>@${escapeHtml(u.username || '-')}</td>
+        <td>${escapeHtml(u.email || '-')}</td>
+        <td>${u.notificationsEnabled ? '<span class="badge badge-green">On</span>' : '<span class="badge badge-gold">Off</span>'}</td>
+        <td>${isSuspended ? '<span class="badge badge-red">Suspended</span>' : '<span class="badge badge-green">Active</span>'}</td>
+        <td><button class="btn btn-sm ${isSuspended ? 'btn-primary' : 'btn-danger'}" type="button">${isSuspended ? 'Activate' : 'Suspend'}</button></td>
+      `;
+      tr.querySelector('button').addEventListener('click', async () => {
+        await updateDoc(doc(db, 'users', u.id), {
+          accountStatus: isSuspended ? 'active' : 'suspended',
+          updatedAt: serverTimestamp()
+        });
+        showToast('User status updated.');
+        await loadUsers();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  $('userSearchInput').addEventListener('input', renderUsers);
+  $('userStatusFilter').addEventListener('change', renderUsers);
+
+  async function loadAdmins() {
+    const snap = await getDocs(collection(db, 'admins'));
+    const tbody = $('adminsTableBody');
+    tbody.innerHTML = '';
+    snap.docs.forEach(d => {
+      const a = d.data();
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(d.id)}</td><td>${escapeHtml(a.email || '')}</td><td>${escapeHtml(a.role || '')}</td><td><button class="btn btn-danger btn-sm">Remove</button></td>`;
+      tr.querySelector('button').addEventListener('click', async () => {
+        await deleteDoc(doc(db, 'admins', d.id));
+        showToast('Admin removed.');
+        await loadAdmins();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  $('addAdminBtn').addEventListener('click', async () => {
+    const uid = $('newAdminUid').value.trim();
+    const email = $('newAdminEmail').value.trim();
+    const role = $('newAdminRole').value.trim() || 'trust_admin';
+    if (!uid || !email) return showToast('Enter UID and Email.');
+    await setDoc(doc(db, 'admins', uid), { email, role, createdAt: serverTimestamp() });
+    $('newAdminUid').value = ''; $('newAdminEmail').value = '';
+    showToast('Admin saved.');
+    await loadAdmins();
+  });
+
+  // 3. BANNERS
+  async function loadBanners() {
+    const snap = await getDocs(collection(db, 'banners'));
+    cachedBanners = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.sortOrder||0)-(b.sortOrder||0));
+    const tbody = $('bannersTableBody');
+    tbody.innerHTML = '';
+    cachedBanners.forEach(b => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><img class="thumb" src="${escapeHtml(b.imageUrl || '')}" alt="banner" /></td>
+        <td><strong>${escapeHtml(b.title)}</strong><br><small>${escapeHtml(b.description || '')}</small></td>
+        <td>${escapeHtml(b.actionTarget || '')}</td>
+        <td>${b.sortOrder ?? 0}</td>
+        <td>${b.active ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-red">Hidden</span>'}</td>
+        <td>
+          <button class="btn btn-outline btn-sm edit-btn">Edit</button>
+          <button class="btn btn-danger btn-sm del-btn">Delete</button>
+        </td>
+      `;
+      tr.querySelector('.edit-btn').addEventListener('click', () => {
+        $('bannerDocId').value = b.id;
+        $('bannerTitle').value = b.title || '';
+        $('bannerTarget').value = b.actionTarget || 'prayer';
+        $('bannerImageUrl').value = b.imageUrl || '';
+        $('bannerOrder').value = b.sortOrder ?? 0;
+        $('bannerDesc').value = b.description || '';
+        $('bannerActive').checked = !!b.active;
+      });
+      tr.querySelector('.del-btn').addEventListener('click', async () => {
+        await deleteDoc(doc(db, 'banners', b.id));
+        showToast('Banner deleted.');
+        await loadBanners(); updateStats();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  $('saveBannerBtn').addEventListener('click', async () => {
+    const id = $('bannerDocId').value.trim();
+    const payload = {
+      title: $('bannerTitle').value.trim(),
+      description: $('bannerDesc').value.trim(),
+      imageUrl: $('bannerImageUrl').value.trim(),
+      actionTarget: $('bannerTarget').value.trim(),
+      sortOrder: parseInt($('bannerOrder').value || '0', 10),
+      active: $('bannerActive').checked,
+      updatedAt: serverTimestamp()
+    };
+    if (!payload.title || !payload.imageUrl) return showToast('Banner title and HTTPS imageUrl are required.');
+    if (id) {
+      await updateDoc(doc(db, 'banners', id), payload);
+    } else {
+      await addDoc(collection(db, 'banners'), { ...payload, createdAt: serverTimestamp() });
+    }
+    resetBannerForm();
+    showToast('Banner saved.');
+    await loadBanners(); updateStats();
+  });
+
+  function resetBannerForm() {
+    $('bannerDocId').value = ''; $('bannerTitle').value = ''; $('bannerImageUrl').value = '';
+    $('bannerDesc').value = ''; $('bannerOrder').value = '0'; $('bannerActive').checked = true;
+  }
+  $('resetBannerBtn').addEventListener('click', resetBannerForm);
+
+  // 4. GALLERY
+  async function loadGalleryCategories() {
+    const snap = await getDocs(collection(db, 'galleryCategories'));
+    cachedCategories = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.sortOrder||0)-(b.sortOrder||0));
+    const tbody = $('categoriesTableBody');
+    const sel = $('galCategorySelect');
+    tbody.innerHTML = ''; sel.innerHTML = '';
+    cachedCategories.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id; opt.textContent = c.name;
+      sel.appendChild(opt);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(c.name)}</td><td>${c.sortOrder ?? 0}</td><td><button class="btn btn-danger btn-sm">Delete</button></td>`;
+      tr.querySelector('button').addEventListener('click', async () => {
+        await deleteDoc(doc(db, 'galleryCategories', c.id));
+        showToast('Category deleted.');
+        await loadGalleryCategories();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  $('saveCatBtn').addEventListener('click', async () => {
+    const name = $('catName').value.trim();
+    if (!name) return showToast('Enter category name.');
+    await addDoc(collection(db, 'galleryCategories'), {
+      name, sortOrder: parseInt($('catOrder').value || '0', 10), active: true,
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+    });
+    $('catName').value = '';
+    showToast('Category added.');
+    await loadGalleryCategories();
+  });
+
+  async function loadGallery() {
+    const snap = await getDocs(collection(db, 'gallery'));
+    cachedGallery = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.sortOrder||0)-(b.sortOrder||0));
+    const tbody = $('galleryTableBody');
+    tbody.innerHTML = '';
+    cachedGallery.forEach(g => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><img class="thumb" src="${escapeHtml(g.imageUrl || '')}" alt="wallpaper" /></td>
+        <td><strong>${escapeHtml(g.title)}</strong></td>
+        <td>${escapeHtml(g.categoryName || '')}</td>
+        <td>${g.featured ? '<span class="badge badge-gold">Featured</span>' : 'Standard'}</td>
+        <td>
+          <button class="btn btn-outline btn-sm edit-btn">Edit</button>
+          <button class="btn btn-danger btn-sm del-btn">Delete</button>
+        </td>
+      `;
+      tr.querySelector('.edit-btn').addEventListener('click', () => {
+        $('galDocId').value = g.id;
+        $('galTitle').value = g.title || '';
+        $('galCategorySelect').value = g.categoryId || '';
+        $('galImageUrl').value = g.imageUrl || '';
+        $('galOrder').value = g.sortOrder ?? 0;
+        $('galDesc').value = g.description || '';
+        $('galFeatured').checked = !!g.featured;
+        $('galActive').checked = !!g.active;
+      });
+      tr.querySelector('.del-btn').addEventListener('click', async () => {
+        await deleteDoc(doc(db, 'gallery', g.id));
+        showToast('Wallpaper deleted.');
+        await loadGallery(); updateStats();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  $('saveGalleryBtn').addEventListener('click', async () => {
+    const id = $('galDocId').value.trim();
+    const catId = $('galCategorySelect').value || 'general';
+    const catObj = cachedCategories.find(c => c.id === catId);
+    const payload = {
+      title: $('galTitle').value.trim(),
+      description: $('galDesc').value.trim(),
+      categoryId: catId,
+      categoryName: catObj ? catObj.name : 'Islamic Art',
+      imageUrl: $('galImageUrl').value.trim(),
+      featured: $('galFeatured').checked,
+      sortOrder: parseInt($('galOrder').value || '0', 10),
+      active: $('galActive').checked,
+      updatedAt: serverTimestamp()
+    };
+    if (!payload.title || payload.imageUrl.length < 8) return showToast('Enter title and valid HTTPS image URL.');
+    if (id) {
+      await updateDoc(doc(db, 'gallery', id), payload);
+    } else {
+      await addDoc(collection(db, 'gallery'), { ...payload, createdAt: serverTimestamp() });
+    }
+    resetGalleryForm();
+    showToast('Wallpaper saved.');
+    await loadGallery(); updateStats();
+  });
+
+  function resetGalleryForm() {
+    $('galDocId').value = ''; $('galTitle').value = ''; $('galImageUrl').value = '';
+    $('galDesc').value = ''; $('galFeatured').checked = false; $('galActive').checked = true;
+  }
+  $('resetGalleryBtn').addEventListener('click', resetGalleryForm);
+
+  // 5. PRAYER TIMINGS
+  async function loadPrayerTimings() {
+    const snap = await getDoc(doc(db, 'prayerTimings', 'current'));
+    if (!snap.exists()) return;
+    const d = snap.data();
+    $('ptTimezone').value = d.timezone || 'Asia/Kolkata';
+    $('ptFajrA').value = d.fajrAdhan || ''; $('ptFajrJ').value = d.fajrJamaat || '';
+    $('ptDhuhrA').value = d.dhuhrAdhan || ''; $('ptDhuhrJ').value = d.dhuhrJamaat || '';
+    $('ptAsrA').value = d.asrAdhan || ''; $('ptAsrJ').value = d.asrJamaat || '';
+    $('ptMaghribA').value = d.maghribAdhan || ''; $('ptMaghribJ').value = d.maghribJamaat || '';
+    $('ptIshaA').value = d.ishaAdhan || ''; $('ptIshaJ').value = d.ishaJamaat || '';
+    $('ptJummahA').value = d.jummahAdhan || ''; $('ptJummahJ').value = d.jummahJamaat || '';
+    $('ptAnnouncement').value = d.specialAnnouncement || '';
+  }
+
+  $('savePrayersBtn').addEventListener('click', async () => {
+    await setDoc(doc(db, 'prayerTimings', 'current'), {
+      timezone: $('ptTimezone').value.trim() || 'Asia/Kolkata',
+      fajrAdhan: $('ptFajrA').value.trim(), fajrJamaat: $('ptFajrJ').value.trim(),
+      dhuhrAdhan: $('ptDhuhrA').value.trim(), dhuhrJamaat: $('ptDhuhrJ').value.trim(),
+      asrAdhan: $('ptAsrA').value.trim(), asrJamaat: $('ptAsrJ').value.trim(),
+      maghribAdhan: $('ptMaghribA').value.trim(), maghribJamaat: $('ptMaghribJ').value.trim(),
+      ishaAdhan: $('ptIshaA').value.trim(), ishaJamaat: $('ptIshaJ').value.trim(),
+      jummahAdhan: $('ptJummahA').value.trim(), jummahJamaat: $('ptJummahJ').value.trim(),
+      specialAnnouncement: $('ptAnnouncement').value.trim(),
+      updatedAt: serverTimestamp()
+    });
+    showToast('Prayer timings published.');
+  });
+
+  // 6. ADHAN
+  async function loadAdhanSettings() {
+    const snap = await getDoc(doc(db, 'adhanSettings', 'current'));
+    if (!snap.exists()) return;
+    const d = snap.data();
+    $('adhanDefaultIndex').value = String(d.defaultTrackIndex ?? 0);
+    const t = d.trackTitles || [];
+    $('adhanT1').value = t[0] || ''; $('adhanT2').value = t[1] || '';
+    $('adhanT3').value = t[2] || ''; $('adhanT4').value = t[3] || '';
+    $('adhanT5').value = t[4] || '';
+    $('adhanNote').value = d.guidanceNote || '';
+  }
+
+  $('saveAdhanBtn').addEventListener('click', async () => {
+    const titles = [
+      $('adhanT1').value.trim() || 'Fajr Dawn Adhan',
+      $('adhanT2').value.trim() || 'Makkah Haram Style',
+      $('adhanT3').value.trim() || 'Madinah Nabawi Style',
+      $('adhanT4').value.trim() || 'Al-Aqsa Classic',
+      $('adhanT5').value.trim() || 'Masjid-e-Ahlebaith Chime'
+    ];
+    await setDoc(doc(db, 'adhanSettings', 'current'), {
+      defaultTrackIndex: parseInt($('adhanDefaultIndex').value || '0', 10),
+      trackTitles: titles,
+      guidanceNote: $('adhanNote').value.trim(),
+      updatedAt: serverTimestamp()
+    });
+    showToast('Adhan settings saved.');
+  });
+
+  // 7. DONATIONS
+  async function loadDonationSettings() {
+    const snap = await getDoc(doc(db, 'donationSettings', 'current'));
+    if (!snap.exists()) return;
+    const d = snap.data();
+    $('donUpiId').value = d.upiId || 'ahelesunnatwal@ucobank';
+    $('donPayeeName').value = d.payeeName || 'Masjid-e-Ahlebaith';
+    $('donPurposes').value = (d.purposes || []).join(', ');
+    $('donInstructions').value = d.instructions || '';
+  }
+
+  $('saveDonationBtn').addEventListener('click', async () => {
+    const purposes = $('donPurposes').value.split(',').map(s => s.trim()).filter(Boolean);
+    await setDoc(doc(db, 'donationSettings', 'current'), {
+      upiId: $('donUpiId').value.trim() || 'ahelesunnatwal@ucobank',
+      payeeName: $('donPayeeName').value.trim() || 'Masjid-e-Ahlebaith',
+      purposes: purposes.length ? purposes : ['General donations'],
+      instructions: $('donInstructions').value.trim(),
+      updatedAt: serverTimestamp()
+    });
+    showToast('Donation info updated.');
+  });
+
+  // 8. CONTACT & RECIPIENTS
+  async function loadContactAndRecipients() {
+    const snap = await getDoc(doc(db, 'contactSettings', 'current'));
+    if (snap.exists()) {
+      const d = snap.data();
+      $('cntName').value = d.masjidName || '';
+      $('cntPhone').value = d.phone || '';
+      $('cntEmail').value = d.email || '';
+      $('cntWhatsapp').value = d.whatsappNumber || '';
+      $('cntLat').value = d.latitude ?? 19.0760;
+      $('cntLng').value = d.longitude ?? 72.8777;
+      $('cntAddress').value = d.address || '';
+      $('cntOffice').value = d.officeDetails || '';
+    }
+    const rSnap = await getDocs(collection(db, 'adminRecipientContacts'));
+    rSnap.docs.forEach(d => {
+      const r = d.data();
+      if (d.id === 'maulana') {
+        $('recMaulanaName').value = r.personName || '';
+        $('recMaulanaPhone').value = r.phoneNumber || '';
+        $('recMaulanaEmail').value = r.email || '';
+      } else if (d.id === 'mouzene') {
+        $('recMouzeneName').value = r.personName || '';
+        $('recMouzenePhone').value = r.phoneNumber || '';
+        $('recMouzeneEmail').value = r.email || '';
+      } else if (d.id === 'trust_member') {
+        $('recTrustName').value = r.personName || '';
+        $('recTrustPhone').value = r.phoneNumber || '';
+        $('recTrustEmail').value = r.email || '';
+      }
+    });
+  }
+
+  $('saveContactBtn').addEventListener('click', async () => {
+    await setDoc(doc(db, 'contactSettings', 'current'), {
+      masjidName: $('cntName').value.trim() || 'Masjid-e-Ahlebaith',
+      address: $('cntAddress').value.trim() || 'Masjid Address',
+      phone: $('cntPhone').value.trim(),
+      email: $('cntEmail').value.trim(),
+      whatsappNumber: $('cntWhatsapp').value.trim(),
+      officeDetails: $('cntOffice').value.trim(),
+      latitude: parseFloat($('cntLat').value || '19.076'),
+      longitude: parseFloat($('cntLng').value || '72.8777'),
+      updatedAt: serverTimestamp()
+    });
+    showToast('Public contact saved.');
+  });
+
+  $('saveRecipientsBtn').addEventListener('click', async () => {
+    const entries = [
+      ['maulana', 'Maulana', $('recMaulanaName').value.trim(), $('recMaulanaPhone').value.trim(), $('recMaulanaEmail').value.trim()],
+      ['mouzene', 'Mouzene', $('recMouzeneName').value.trim(), $('recMouzenePhone').value.trim(), $('recMouzeneEmail').value.trim()],
+      ['trust_member', 'Trust Member', $('recTrustName').value.trim(), $('recTrustPhone').value.trim(), $('recTrustEmail').value.trim()]
+    ];
+    for (const [docId, roleName, personName, phoneNumber, email] of entries) {
+      if (personName && phoneNumber.length >= 4) {
+        await setDoc(doc(db, 'adminRecipientContacts', docId), {
+          roleName, personName, phoneNumber, email, updatedAt: serverTimestamp()
+        });
+      }
+    }
+    showToast('Private recipient numbers saved.');
+  });
+
+  // 9. INQUIRIES
+  async function loadInquiries() {
+    const snap = await getDocs(collection(db, 'inquiries'));
+    cachedInquiries = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    renderInquiries();
+  }
+
+  function renderInquiries() {
+    const rFilter = $('inqRecipientFilter').value;
+    const sFilter = $('inqStatusFilter').value;
+    const filtered = cachedInquiries.filter(i =>
+      (rFilter === 'all' || i.recipientRole === rFilter) &&
+      (sFilter === 'all' || i.status === sFilter)
+    );
+    const tbody = $('inquiriesTableBody');
+    tbody.innerHTML = '';
+    filtered.forEach(inq => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(inq.fullName)}</strong><br><small>${escapeHtml(inq.mobileNumber)}</small><br><small>${escapeHtml(inq.email)}</small></td>
+        <td><span class="badge badge-gold">${escapeHtml(inq.recipientRole)}</span></td>
+        <td><strong>${escapeHtml(inq.subject)}</strong><br><small>${escapeHtml(inq.message)}</small></td>
+        <td>
+          <select class="inq-status">
+            <option value="pending" ${inq.status==='pending'?'selected':''}>Pending</option>
+            <option value="in_progress" ${inq.status==='in_progress'?'selected':''}>In Progress</option>
+            <option value="resolved" ${inq.status==='resolved'?'selected':''}>Resolved</option>
+          </select>
+          <input class="inq-notes" type="text" placeholder="Admin notes..." value="${escapeHtml(inq.adminNotes || '')}" style="margin-top:6px; width:100%;" />
+        </td>
+        <td><button class="btn btn-primary btn-sm">Update</button></td>
+      `;
+      tr.querySelector('button').addEventListener('click', async () => {
+        const status = tr.querySelector('.inq-status').value;
+        const adminNotes = tr.querySelector('.inq-notes').value.trim();
+        await updateDoc(doc(db, 'inquiries', inq.id), {
+          status, adminNotes, updatedAt: serverTimestamp()
+        });
+        showToast('Inquiry updated.');
+        await loadInquiries(); updateStats();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+  $('inqRecipientFilter').addEventListener('change', renderInquiries);
+  $('inqStatusFilter').addEventListener('change', renderInquiries);
+
+  // 10. NOTIFICATIONS
+  $('notifTargetType').addEventListener('change', () => {
+    const selected = $('notifTargetType').value === 'selected';
+    $('notifUserPickerWrap').classList.toggle('hidden', !selected);
+  });
+
+  function renderNotifUserPicker() {
+    const q = $('notifUserSearch').value.trim().toLowerCase();
+    const list = $('notifUserList');
+    list.innerHTML = '';
+    cachedUsers.filter(u =>
+      !q || (u.fullName||'').toLowerCase().includes(q) || (u.username||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q)
+    ).forEach(u => {
+      const lbl = document.createElement('label');
+      lbl.className = 'checkbox-row';
+      lbl.innerHTML = `<input type="checkbox" class="notif-user-chk" value="${escapeHtml(u.id)}" /> <span>${escapeHtml(u.fullName)} (@${escapeHtml(u.username)}) • ${escapeHtml(u.email)}</span>`;
+      list.appendChild(lbl);
+    });
+  }
+  $('notifUserSearch').addEventListener('input', renderNotifUserPicker);
+
+  $('sendNotifBtn').addEventListener('click', async () => {
+    const title = $('notifTitle').value.trim();
+    const message = $('notifMessage').value.trim();
+    const category = $('notifCategory').value;
+    const targetType = $('notifTargetType').value;
+    const targetUserIds = targetType === 'selected'
+      ? Array.from(document.querySelectorAll('.notif-user-chk:checked')).map(c => c.value)
+      : [];
+
+    if (!title || !message) return showToast('Enter title and message.');
+    if (targetType === 'selected' && !targetUserIds.length) return showToast('Select at least one recipient.');
+
+    const notifRef = await addDoc(collection(db, 'notifications'), {
+      title, message, category, targetType, targetUserIds,
+      deliveryStatus: 'queued',
+      createdBy: currentUser.uid,
+      createdAt: serverTimestamp()
+    });
+    await addDoc(collection(db, 'notificationHistory'), {
+      notificationId: notifRef.id,
+      title, message, category, targetType,
+      recipientCount: targetType === 'all' ? cachedUsers.length : targetUserIds.length,
+      deliveryStatus: 'queued',
+      sentBy: currentUser.uid,
+      sentAt: serverTimestamp()
+    });
+    $('notifTitle').value = ''; $('notifMessage').value = '';
+    showToast('Notification queued for delivery.');
+    await loadNotificationHistory();
+  });
+
+  async function loadNotificationHistory() {
+    const snap = await getDocs(collection(db, 'notificationHistory'));
+    const rows = snap.docs.map(d => d.data()).sort((a,b) => (b.sentAt?.seconds||0)-(a.sentAt?.seconds||0));
+    $('statNotifications').textContent = rows.length;
+    const tbody = $('notifHistoryBody');
+    tbody.innerHTML = '';
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><strong>${escapeHtml(r.title)}</strong><br><small>${escapeHtml(r.message)}</small></td><td>${escapeHtml(r.category||'')}</td><td>${escapeHtml(r.targetType)}</td><td>${r.recipientCount ?? 0}</td><td><span class="badge badge-green">${escapeHtml(r.deliveryStatus)}</span></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // 11. CALENDAR EVENTS
+  async function loadCalendarEvents() {
+    const snap = await getDocs(collection(db, 'calendarEvents'));
+    cachedEvents = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.gregorianDate||'').localeCompare(b.gregorianDate||''));
+    const tbody = $('eventsTableBody');
+    tbody.innerHTML = '';
+    cachedEvents.forEach(ev => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(ev.gregorianDate)}</td>
+        <td><strong>${escapeHtml(ev.title)}</strong></td>
+        <td>${escapeHtml(ev.titleUrdu || '')}<br><small>${escapeHtml(ev.hijriLabel || '')}</small></td>
+        <td>${escapeHtml(ev.category)}</td>
+        <td>
+          <button class="btn btn-outline btn-sm edit-btn">Edit</button>
+          <button class="btn btn-danger btn-sm del-btn">Delete</button>
+        </td>
+      `;
+      tr.querySelector('.edit-btn').addEventListener('click', () => {
+        $('evDocId').value = ev.id; $('evTitle').value = ev.title || '';
+        $('evTitleUrdu').value = ev.titleUrdu || ''; $('evDate').value = ev.gregorianDate || '';
+        $('evHijri').value = ev.hijriLabel || ''; $('evCategory').value = ev.category || 'event';
+        $('evDesc').value = ev.description || ''; $('evActive').checked = !!ev.active;
+      });
+      tr.querySelector('.del-btn').addEventListener('click', async () => {
+        await deleteDoc(doc(db, 'calendarEvents', ev.id));
+        showToast('Event deleted.');
+        await loadCalendarEvents(); updateStats();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  $('saveEventBtn').addEventListener('click', async () => {
+    const id = $('evDocId').value.trim();
+    const gregorianDate = $('evDate').value.trim();
+    const payload = {
+      title: $('evTitle').value.trim(),
+      titleUrdu: $('evTitleUrdu').value.trim(),
+      description: $('evDesc').value.trim(),
+      gregorianDate,
+      hijriLabel: $('evHijri').value.trim(),
+      category: $('evCategory').value,
+      active: $('evActive').checked,
+      updatedAt: serverTimestamp()
+    };
+    if (!payload.title || gregorianDate.length !== 10) return showToast('Enter title and valid YYYY-MM-DD date.');
+    if (id) {
+      await updateDoc(doc(db, 'calendarEvents', id), payload);
+    } else {
+      await addDoc(collection(db, 'calendarEvents'), { ...payload, createdAt: serverTimestamp() });
+    }
+    $('evDocId').value = ''; $('evTitle').value = ''; $('evTitleUrdu').value = ''; $('evDesc').value = ''; $('evHijri').value = '';
+    showToast('Event saved.');
+    await loadCalendarEvents(); updateStats();
+  });
+  $('resetEventBtn').addEventListener('click', () => {
+    $('evDocId').value = ''; $('evTitle').value = ''; $('evTitleUrdu').value = ''; $('evDesc').value = ''; $('evHijri').value = '';
+  });
+
+  // 12. ORGANISATION
+  async function loadOrganisationSettings() {
+    const snap = await getDoc(doc(db, 'organisationSettings', 'current'));
+    if (!snap.exists()) return;
+    const d = snap.data();
+    $('orgName').value = d.organisationName || 'GAZI';
+    $('orgTagline').value = d.tagline || '';
+    $('orgIntro').value = d.introduction || '';
+    $('orgAbout').value = d.aboutUs || '';
+    $('orgPrivacy').value = d.privacyPolicy || '';
+    $('orgTerms').value = d.termsConditions || '';
+  }
+
+  $('saveOrgBtn').addEventListener('click', async () => {
+    await setDoc(doc(db, 'organisationSettings', 'current'), {
+      organisationName: $('orgName').value.trim() || 'GAZI',
+      tagline: $('orgTagline').value.trim(),
+      introduction: $('orgIntro').value.trim(),
+      aboutUs: $('orgAbout').value.trim(),
+      privacyPolicy: $('orgPrivacy').value.trim(),
+      termsConditions: $('orgTerms').value.trim(),
+      updatedAt: serverTimestamp()
+    });
+    showToast('Organisation info updated.');
+  });
+
+  // 13. MOSQUES
+  async function loadMosques() {
+    const snap = await getDocs(collection(db, 'mosques'));
+    cachedMosques = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.sortOrder||0)-(b.sortOrder||0));
+    const tbody = $('mosquesTableBody');
+    tbody.innerHTML = '';
+    cachedMosques.forEach(m => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(m.name)}</strong></td>
+        <td>${escapeHtml(m.subtitle || '')}</td>
+        <td>${escapeHtml(m.address)}</td>
+        <td>${m.sortOrder ?? 0}</td>
+        <td>
+          <button class="btn btn-outline btn-sm edit-btn">Edit</button>
+          <button class="btn btn-danger btn-sm del-btn">Delete</button>
+        </td>
+      `;
+      tr.querySelector('.edit-btn').addEventListener('click', () => {
+        $('mosqueDocId').value = m.id; $('mosqName').value = m.name || '';
+        $('mosqSub').value = m.subtitle || ''; $('mosqAddr').value = m.address || '';
+        $('mosqImg').value = m.imageUrl || ''; $('mosqOrder').value = m.sortOrder ?? 0;
+        $('mosqActive').checked = !!m.active;
+      });
+      tr.querySelector('.del-btn').addEventListener('click', async () => {
+        await deleteDoc(doc(db, 'mosques', m.id));
+        showToast('Mosque removed.');
+        await loadMosques();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  $('saveMosqueBtn').addEventListener('click', async () => {
+    const id = $('mosqueDocId').value.trim();
+    const payload = {
+      name: $('mosqName').value.trim(),
+      subtitle: $('mosqSub').value.trim(),
+      address: $('mosqAddr').value.trim(),
+      imageUrl: $('mosqImg').value.trim(),
+      sortOrder: parseInt($('mosqOrder').value || '0', 10),
+      active: $('mosqActive').checked,
+      updatedAt: serverTimestamp()
+    };
+    if (!payload.name || !payload.address) return showToast('Mosque name and address are required.');
+    if (id) await updateDoc(doc(db, 'mosques', id), payload);
+    else await addDoc(collection(db, 'mosques'), payload);
+    $('mosqueDocId').value = ''; $('mosqName').value = ''; $('mosqSub').value = ''; $('mosqAddr').value = ''; $('mosqImg').value = '';
+    showToast('Mosque saved.');
+    await loadMosques();
+  });
+  $('resetMosqueBtn').addEventListener('click', () => {
+    $('mosqueDocId').value = ''; $('mosqName').value = ''; $('mosqSub').value = ''; $('mosqAddr').value = ''; $('mosqImg').value = '';
+  });
+
+  // 14. APP SETTINGS
+  async function loadAppSettings() {
+    const snap = await getDoc(doc(db, 'appSettings', 'current'));
+    if (!snap.exists()) return;
+    const d = snap.data();
+    $('appWelcomeTitle').value = d.welcomeTitle || '';
+    $('appWelcomeSub').value = d.welcomeSubtitle || '';
+    $('appHijriAdj').value = d.hijriAdjustmentDays ?? 0;
+    $('appSplashEnabled').checked = d.secondarySplashEnabled !== false;
+  }
+
+  $('saveAppSettingsBtn').addEventListener('click', async () => {
+    await setDoc(doc(db, 'appSettings', 'current'), {
+      secondarySplashEnabled: $('appSplashEnabled').checked,
+      hijriAdjustmentDays: Math.max(-3, Math.min(3, parseInt($('appHijriAdj').value || '0', 10))),
+      welcomeTitle: $('appWelcomeTitle').value.trim() || 'Assalamu Alaikum',
+      welcomeSubtitle: $('appWelcomeSub').value.trim(),
+      updatedAt: serverTimestamp()
+    });
+    showToast('Application settings saved.');
+  });
+
+  // ONE-CLICK SEED INITIAL DATA
+  $('seedSampleBtn').addEventListener('click', async () => {
+    try {
+      await setDoc(doc(db, 'prayerTimings', 'current'), {
+        timezone: 'Asia/Kolkata',
+        fajrAdhan: '5:15 AM', fajrJamaat: '5:35 AM',
+        dhuhrAdhan: '12:35 PM', dhuhrJamaat: '1:15 PM',
+        asrAdhan: '4:45 PM', asrJamaat: '5:10 PM',
+        maghribAdhan: '6:30 PM', maghribJamaat: '6:35 PM',
+        ishaAdhan: '8:00 PM', ishaJamaat: '8:30 PM',
+        jummahAdhan: '12:45 PM', jummahJamaat: '1:30 PM',
+        specialAnnouncement: 'Weekly Durood & Tafseer gathering every Thursday after Maghrib.',
+        updatedAt: serverTimestamp()
+      });
+
+      await setDoc(doc(db, 'adhanSettings', 'current'), {
+        defaultTrackIndex: 0,
+        trackTitles: ['Fajr Dawn Adhan', 'Makkah Haram Style', 'Madinah Nabawi Style', 'Al-Aqsa Classic', 'Masjid-e-Ahlebaith Chime'],
+        guidanceNote: 'Offline bundled Adhan audio tracks managed by GAZI.',
+        updatedAt: serverTimestamp()
+      });
+
+      await setDoc(doc(db, 'donationSettings', 'current'), {
+        upiId: 'ahelesunnatwal@ucobank',
+        payeeName: 'Masjid-e-Ahlebaith',
+        purposes: ['Masjid maintenance', 'Electricity and water expenses', 'Religious activities', 'Charity', 'General donations'],
+        instructions: 'Select your contribution amount and purpose. Pay via UPI app or scan QR code. Bank verification is reconciled by GAZI Trust.',
+        updatedAt: serverTimestamp()
+      });
+
+      await setDoc(doc(db, 'contactSettings', 'current'), {
+        masjidName: 'Masjid-e-Ahlebaith',
+        address: 'GAZI Community Campus, Main Road',
+        phone: '+91 89996 10354',
+        email: 'contact@masjid-e-ahlebaith.org',
+        whatsappNumber: '+91 89996 10354',
+        officeDetails: 'Open daily after Fajr and Asr congregations',
+        latitude: 19.0760,
+        longitude: 72.8777,
+        updatedAt: serverTimestamp()
+      });
+
+      await setDoc(doc(db, 'adminRecipientContacts', 'maulana'), {
+        roleName: 'Maulana', personName: 'Maulana Sahib', phoneNumber: '+91 89996 10354', email: 'maulana@masjid-e-ahlebaith.org', updatedAt: serverTimestamp()
+      });
+      await setDoc(doc(db, 'adminRecipientContacts', 'mouzene'), {
+        roleName: 'Mouzene', personName: 'Mouzene Sahib', phoneNumber: '+91 89996 10354', email: 'mouzene@masjid-e-ahlebaith.org', updatedAt: serverTimestamp()
+      });
+      await setDoc(doc(db, 'adminRecipientContacts', 'trust_member'), {
+        roleName: 'Trust Member', personName: 'GAZI Trust Office', phoneNumber: '+91 89996 10354', email: 'trust@masjid-e-ahlebaith.org', updatedAt: serverTimestamp()
+      });
+
+      await setDoc(doc(db, 'organisationSettings', 'current'), {
+        organisationName: 'GAZI',
+        tagline: 'Serving Faith, Knowledge & Community',
+        introduction: 'GAZI manages Masjid-e-Ahlebaith community welfare, daily congregational timings, and Islamic education.',
+        aboutUs: 'Masjid-e-Ahlebaith under the GAZI organisation is dedicated to fostering spiritual growth, unity, and charitable service.',
+        privacyPolicy: 'We collect only your Google profile information, @username, optional FCM notification token, and inquiry details you submit.',
+        termsConditions: 'Community inquiries should remain respectful. Gallery wallpapers are provided for personal non-commercial use.',
+        updatedAt: serverTimestamp()
+      });
+
+      await setDoc(doc(db, 'appSettings', 'current'), {
+        secondarySplashEnabled: true,
+        hijriAdjustmentDays: 0,
+        welcomeTitle: 'Assalamu Alaikum',
+        welcomeSubtitle: 'Welcome to Masjid-e-Ahlebaith community portal',
+        updatedAt: serverTimestamp()
+      });
+
+      await setDoc(doc(db, 'mosques', 'mosque_1'), {
+        name: 'Masjid-e-Ahlebaith', subtitle: 'Markazi Jama Masjid', address: 'Main Community Centre • GAZI', imageUrl: '', sortOrder: 0, active: true, updatedAt: serverTimestamp()
+      });
+      await setDoc(doc(db, 'mosques', 'mosque_2'), {
+        name: 'Masjid-e-Gazi Noor', subtitle: 'Daily Congregation & Taleem', address: 'GAZI Islamic Trust Wing', imageUrl: '', sortOrder: 1, active: true, updatedAt: serverTimestamp()
+      });
+      await setDoc(doc(db, 'mosques', 'mosque_3'), {
+        name: 'Masjid-e-Madina', subtitle: 'Spiritual Sanctuary & Madrassa', address: 'Community Outreach Wing', imageUrl: '', sortOrder: 2, active: true, updatedAt: serverTimestamp()
+      });
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      await setDoc(doc(db, 'calendarEvents', 'event_sample_1'), {
+        title: 'Weekly Thursday Durood & Bayan',
+        titleUrdu: 'ہفتہ وار محفلِ درود و بیان',
+        description: 'Community gathering after Maghrib prayer at Masjid-e-Ahlebaith.',
+        gregorianDate: todayIso,
+        hijriLabel: 'Thursday Gathering',
+        category: 'event',
+        active: true,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+
+      showToast('Initial sample mosque data seeded successfully!');
+      await loadAllDashboardData();
+    } catch (e) {
+      showToast('Seeding error: ' + (e.message || e));
+    }
+  });
+
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    })[s]);
+  }
+</script>
+</body>
+</html>
